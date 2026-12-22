@@ -10,43 +10,25 @@ What the challenge asks (overview page and the 17 Dec office-hour FAQ, checked 2
 - uploaded to YouTube as **Public**, and the link goes in the Devpost form;
 - no third-party music or logos.
 
-Emil records once, with his voice. The editing afterwards (speeding up the waits, the "sped up" label,
-the subtitles, cutting to under 2:00) is done for him.
+How it is made (since 23 Dec 2026):
 
-## 1. Before recording (5 minutes)
+- **Screen footage:** recorded by the operator with Playwright on the hosted sites (video/record_scenes.py),
+  with a visible pointer and real data. Scenes 1, 2, 9 and 10 are done.
+- **Assistant scenes (3 to 8):** need a model key, which only Emil enters. He double-clicks
+  `video\record_llm.cmd`, pastes his Otari key in the window that opens, and the script records the rest
+  by itself, then deletes the browser profile that holds the key.
+- **Voice:** Emil reads nine numbered lines into Sound Recorder or his phone, nothing on screen to follow
+  (docs/VOICE-LINES.md).
+- **Editing:** video/assemble.py places each line on its scene, speeds up and labels the model waits,
+  burns in English subtitles, writes an `.srt` for YouTube, and keeps the video under 2:00.
+- **Upload:** Emil uploads the MP4 to YouTube as Public and adds the `.srt`; that click is his.
 
-1. Open Chrome or Edge. Close other tabs. Hide the bookmarks bar (Ctrl+Shift+B). Zoom 110% (Ctrl and +).
-2. Open these four tabs, in this order:
-   - https://emilhuseyn.github.io/cognizant-agentic-web/
-   - https://lanternmd-desk.vercel.app/
-   - https://emilhuseyn.github.io/cognizant-agentic-web/kit.html
-   - https://emilhuseyn.github.io/cognizant-agentic-web/checks.html
-3. In the first tab, scroll to **Ask the Triage Desk**, open **AI model settings**, paste your Otari key
-   (otari.ai, API keys), press **Save and start**. The page reloads. Close the settings panel, so the
-   key field is never on screen.
-4. Scroll back to the top of the first tab.
-
-## 2. Recording (Windows 11, screen and microphone)
-
-1. Press **Win + Shift + R**. The screen dims.
-2. Drag a box around the browser window.
-3. In the small bar at the top, turn the **microphone on** (system sound can stay off).
-4. Press **Start**. After the 3-second count, follow the scenes below.
-5. Press the red **Stop** button in the bar. The recording opens; press **Ctrl + S** to save it.
-   It goes to `Videos\Screen Recordings`.
-
-If Win + Shift + R does nothing: press **Win + Alt + R** to start and stop (Xbox Game Bar; turn the
-microphone on with **Win + Alt + M**). Then the file is in `Videos\Captures`.
-
-Then send one word, "hazırdır", with the file name. Nothing else is needed.
-
-Tips: speak slowly. When the assistant is thinking, stay quiet and just wait: those parts get sped up.
-A mistake is fine: pause two seconds and say the sentence again; the bad take gets cut.
+The scene table below is the shot list the recorders follow.
 
 ## 3. Scenes
 
-Say either the English lines or the Azerbaijani lines (section 4), not both. With Azerbaijani, the
-English lines become the subtitles.
+The narration for each scene is line n of docs/VOICE-LINES.md (scene 5 is silent, so scenes 6 to 10
+use lines 5 to 9).
 
 | # | Time after editing | On screen (what you do) | Say (English) |
 |---|---|---|---|
@@ -63,20 +45,9 @@ English lines become the subtitles.
 
 About 190 words: under 2 minutes at a calm pace once the waits are sped up.
 
-## 4. Azerbaijani lines (if you prefer to speak Azerbaijani)
+## 4. Lines in Azerbaijani
 
-| # | De (Azərbaycanca) |
-|---|---|
-| 1 | Hər skaner xəbərdarlığı bir sual doğurur. Bu boşluq mənim tətbiqimə həqiqətən təsir edirmi? Mən Emiləm, proqram təminatı tədarük zəncirinin təhlükəsizliyini öyrənirəm. Bu, Maintainer Desk-dir. |
-| 2 | Bu, Triage Desk-dir. Asılılıq fayllarımı oxuyur. OSV.dev hər versiyaya hansı xəbərdarlıqların aid olduğunu deyir. Bu paketlərdən ikisinin baxıcılar masası var. |
-| 3 | Bir xəbərdarlıq barədə sadə dildə soruşuram. |
-| 4 | Köməkçi paketin baxıcılarından soruşmaq istəyir. Onların masası başqa saytdır. Ona görə brauzer əvvəlcə məndən icazə istəyir və nə göndərəcəyini göstərir. |
-| 5 | (heç nə demə) |
-| 6 | Masanın agentləri burada, mənim brauzerimdə, mənim açarımla işləyir. Masanın serveri yoxdur və açarımı heç vaxt görmür. Cavab: təsir etmir, çünki html bağlıdır. |
-| 7 | Köməkçi yalnız qərar təklif edir. Mən təsdiq etməsəm, heç nə yazılmır. |
-| 8 | Qərarlarım OpenVEX faylı kimi yüklənir. Təhlükəsizlik alətləri bu faylı artıq oxuyur. |
-| 9 | Baxıcılar üçün masa budur. Hər xəbərdarlıq nə vaxt həqiqətən aid olduğunu deyir. Desk Kit bir JSON faylından masa qurur. |
-| 10 | Hər tərəfdaş əlaqəsi mənim icazəmi tələb edir və bu spesifikasiya yoxlamaları canlı işləyir. Maintainer Desk: cavab verən təhlükəsizlik xəbərdarlıqları. |
+See docs/VOICE-LINES.md: the same nine lines in English and in Azerbaijani, with a target length each.
 
 ## 5. After recording (done for Emil)
 
