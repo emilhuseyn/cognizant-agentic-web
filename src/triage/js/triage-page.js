@@ -208,12 +208,12 @@ export class TriagePage {
     const out = [];
     for (const dep of deps) {
       const desk = this.deskFor(dep);
-      const index = await this.getJson(desk.feedUrl, undefined, `${desk.label}: published OSV feed`);
+      const index = await this.getJson(desk.feedUrl, undefined, `copy of the ${desk.project} desk's OSV feed (made from ${new URL(desk.publishedFeedUrl).host} at build time)`);
       for (const item of index.records || []) {
         const url = new URL(item.url, desk.feedUrl).href;
         let record = this.records.get(item.id);
         if (!record) {
-          record = await this.getJson(url, undefined, `${desk.label}: advisory record`);
+          record = await this.getJson(url, undefined, `copy of a ${desk.project} desk advisory record`);
           this.records.set(item.id, record);
         }
         if (OsvMatch.affects(record, dep.ecosystem, dep.name, dep.version)) out.push(this.finding(record, dep, desk.label, desk));

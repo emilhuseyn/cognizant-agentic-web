@@ -65,7 +65,10 @@ async function buildDesks(env, check) {
       networkUrl,
       tool: safeName(new URL(networkUrl).pathname),
       pageUrl: base,
-      feedUrl: new URL("osv/index.json", base).href,
+      // The Triage Desk reads a copy of each desk's OSV feed from its own origin, made at build
+      // time, so the page contacts no partner site before the visitor agrees on a consent card.
+      feedUrl: new URL(`desk-feeds/${desk.project}/index.json`, env.triage).href,
+      publishedFeedUrl: new URL("osv/index.json", base).href,
       fictional: Boolean(desk.fictional),
     });
   }
@@ -152,6 +155,9 @@ async function buildTriage(env, directory, check) {
   ].join("\n");
   await writeFile(path.join(out, "styles.css"), css);
   await writeFile(path.join(out, "desks.json"), JSON.stringify(directory, null, 2) + "\n");
+  for (const d of directory) {
+    await cp(path.join(ROOT, "sites", `${d.project}-desk`, "osv"), path.join(out, "desk-feeds", d.project), { recursive: true });
+  }
 
   let hocon = await readFile(path.join(src, "triage_desk.hocon.in"), "utf8");
   const labels = directory.map(d => `        ${JSON.stringify(d.networkUrl)}: ${JSON.stringify(d.label)}`).join(",\n");

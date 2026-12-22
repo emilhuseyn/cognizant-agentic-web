@@ -30,10 +30,12 @@ async function fakeFetch(desks) {
     }
     if (u.includes("/v1/vulns/")) return ok(u.endsWith(lodashGhsa.id) ? lodashGhsa : lodashDup);
     for (const d of desks) {
-      if (u.startsWith(d.pageUrl)) {
-        const rel = u.slice(d.pageUrl.length);
-        return ok(await json(`sites/${d.project}-desk/${rel}`));
+      // The Triage Desk reads the build-time copy of each desk's feed from its own origin.
+      const feedBase = new URL("./", d.feedUrl).href;
+      if (u.startsWith(feedBase)) {
+        return ok(await json(`sites/triage/desk-feeds/${d.project}/${u.slice(feedBase.length)}`));
       }
+      if (u.startsWith(d.pageUrl)) throw new Error(`the page contacted the desk ${d.pageUrl} directly`);
     }
     return { ok: false, status: 404, json: async () => ({}) };
   };

@@ -7,7 +7,8 @@
     "networkUrl": "https://lanternmd-desk.vercel.app/lanternmd_security_desk",
     "tool": "lanternmd_security_desk",
     "pageUrl": "https://lanternmd-desk.vercel.app/",
-    "feedUrl": "https://lanternmd-desk.vercel.app/osv/index.json",
+    "feedUrl": "https://emilhuseyn.github.io/cognizant-agentic-web/desk-feeds/lanternmd/index.json",
+    "publishedFeedUrl": "https://lanternmd-desk.vercel.app/osv/index.json",
     "fictional": true
   },
   {
@@ -18,7 +19,8 @@
     "networkUrl": "https://tidecache-desk.vercel.app/tidecache_security_desk",
     "tool": "tidecache_security_desk",
     "pageUrl": "https://tidecache-desk.vercel.app/",
-    "feedUrl": "https://tidecache-desk.vercel.app/osv/index.json",
+    "feedUrl": "https://emilhuseyn.github.io/cognizant-agentic-web/desk-feeds/tidecache/index.json",
+    "publishedFeedUrl": "https://tidecache-desk.vercel.app/osv/index.json",
     "fictional": true
   }
 ]

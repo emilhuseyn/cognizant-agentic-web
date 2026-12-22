@@ -23,7 +23,7 @@
 <main class="wrap">
   <section id="input" class="card" aria-labelledby="input-h">
     <h2 id="input-h">Your dependencies</h2>
-    <p>Paste your files with exact versions. Only package names and versions leave this page, to OSV.dev and to the maintainer desks listed below. The demo app is loaded so you can try everything at once.</p>
+    <p>Paste your files with exact versions. Only package names and versions leave this page, and only to OSV.dev. Maintainer desk feeds are read from copies on this site, so no desk is contacted until you agree on a card. The demo app is loaded so you can try everything at once.</p>
     <form id="input-form">
       <label for="app-name">App name (goes into the VEX file)</label>
       <input id="app-name" type="text" maxlength="80" autocomplete="off">
@@ -101,7 +101,7 @@
   <section id="how" class="card" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <ol>
-      <li>The page reads your dependency files and asks OSV.dev which advisories affect each exact version. For packages that publish a maintainer desk, it reads the desk's own OSV feed instead.</li>
+      <li>The page reads your dependency files and asks OSV.dev which advisories affect each exact version. For packages that publish a maintainer desk, it reads that desk's OSV feed, copied to this site when it is built, so no desk is contacted before you agree.</li>
       <li>A maintainer desk is a small static website on the project's own origin. It publishes an agent network that carries the maintainers' notes: when each advisory applies, when it does not, fixes and workarounds.</li>
       <li>When you ask, this page's assistant loads that desk's network into your browser, after a card that names the desk's origin. It runs on your key; the desk runs no server and pays for nothing.</li>
       <li>The assistant proposes a VEX decision that cites its source. You apply it, and download an OpenVEX file that other tools read.</li>

@@ -17,8 +17,9 @@ own project domain, and lets developers ask it from a triage page in their own b
   agent network that answers "does this apply to my setup?". The maintainer runs no server and pays
   for no model calls: visitors bring their own key.
 - **Triage Desk.** Paste `package.json`, `package-lock.json` or `requirements.txt`. The page asks
-  OSV.dev which advisories affect each exact version, reads the desk's own feed for packages that
-  publish one, and lists the findings. Its assistant explains them, asks the package's desk (after
+  OSV.dev which advisories affect each exact version, reads the desk's feed for packages that
+  publish one (a copy made when the site is built, so no desk is contacted before the visitor
+  agrees), and lists the findings. Its assistant explains them, asks the package's desk (after
   a consent card that names the desk's origin), and proposes an OpenVEX decision that cites its
   source. Nothing is recorded until the visitor applies it. The result downloads as an OpenVEX file.
 - **Desk Kit.** `kit/build_desk.mjs` (command line) and `kit.html` (in the browser) turn a
