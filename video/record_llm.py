@@ -26,6 +26,7 @@ OUT = HERE / "out"
 PROFILE = HERE / "profile"
 QUESTION = "We render lanternmd only from our own authors' posts, with html left off. Does LANTERN-2026-0001 apply to us?"
 FOLLOW_UP = "Record that decision."
+RETRY = "Please propose that not_affected decision on the page now."
 
 TRACE_JS = """
 window.__ev = () => { const e = window.__nsweb.engine.trace.export(); return e.spans || e.events || e; };
@@ -81,6 +82,13 @@ def ask(page, clock, text, label):
     return False
 
 
+def last_reply(page):
+    try:
+        return page.evaluate("() => { const b = [...document.querySelectorAll('#ns-msgs > .ns-msg.bot:not(.ns-consent)')]; return b.length ? b[b.length - 1].innerText.slice(0, 600) : ''; }")
+    except Exception:
+        return ""
+
+
 def show_answer(page, clock, label, seconds=9):
     msgs = page.locator("#ns-msgs")
     box = msgs.bounding_box()
@@ -104,13 +112,16 @@ def show_answer(page, clock, label, seconds=9):
 def main():
     OUT.mkdir(exist_ok=True)
     tmp = OUT / "_tmp_llm"
-    clock = Clock()
     ok = False
+    notes = {}
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
             str(PROFILE), channel="chrome", headless=False, viewport=SIZE,
             record_video_dir=str(tmp), record_video_size=SIZE, accept_downloads=True,
+            device_scale_factor=1, args=["--force-device-scale-factor=1", "--high-dpi-support=1"],
         )
+        # The video starts with the browser's first page: count every mark from here.
+        clock = Clock()
         try:
             ctx.add_init_script(POINTER_JS)
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -139,7 +150,19 @@ def main():
             if not ask(page, clock, FOLLOW_UP, "q2"):
                 return 3
             show_answer(page, clock, "q2", seconds=4)
-            if page.locator("#proposal-list .proposal").count() == 0:
+            proposals = lambda: page.locator("#proposal-list .proposal").count()
+            for _ in range(10):
+                if proposals():
+                    break
+                page.wait_for_timeout(500)
+            if not proposals():
+                notes["q2_reply"] = last_reply(page)
+                clock.mark("retry-propose")
+                if not ask(page, clock, RETRY, "q3"):
+                    return 3
+                show_answer(page, clock, "q3", seconds=3)
+            if not proposals():
+                notes["last_reply"] = last_reply(page)
                 clock.mark("no-proposal")
                 print("The assistant made no proposal this time. Run it again.", flush=True)
                 return 4
@@ -173,7 +196,7 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
             # The profile holds the visitor's key: delete it.
             shutil.rmtree(PROFILE, ignore_errors=True)
-            (OUT / "scene-llm.json").write_text(json.dumps({"ok": ok, "marks": clock.marks}, indent=2), encoding="utf-8")
+            (OUT / "scene-llm.json").write_text(json.dumps({"ok": ok, "marks": clock.marks, "notes": notes}, indent=2, ensure_ascii=False), encoding="utf-8")
             print("Saved video/out/scene-llm.webm" if video else "No video saved.", flush=True)
 
 

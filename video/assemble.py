@@ -147,11 +147,13 @@ def build(voice):
         tl.segment(src, t("q1-shown"), t("q2-asked") - 2.5, line=5, hold=fit(t("q2-asked") - 2.5 - t("q1-shown"), 5, lines))
         # Follow-up typed, then the wait sped up.
         tl.segment(src, t("q2-asked") - 2.5, t("q2-asked") + 0.4)
-        w = t("q2-answered") - (t("q2-asked") + 0.4)
+        # A retry ("please propose ...") is part of the same sped-up wait.
+        last = t("q3-answered") if "q3-answered" in names else t("q2-answered")
+        w = last - (t("q2-asked") + 0.4)
         sp = max(6, round(w / 4.0))
-        tl.segment(src, t("q2-asked") + 0.4, t("q2-answered"), speed=sp, label=f"sped up {sp}x")
+        tl.segment(src, t("q2-asked") + 0.4, last, speed=sp, label=f"sped up {sp}x")
         # 6: the proposal and Apply.
-        tl.segment(src, t("q2-answered"), t("applied") + 0.8, line=6, hold=fit(t("applied") + 0.8 - t("q2-answered"), 6, lines))
+        tl.segment(src, last, t("applied") + 0.8, line=6, hold=fit(t("applied") + 0.8 - last, 6, lines))
         # 7: the decision and the OpenVEX download.
         tl.segment(src, t("applied") + 0.8, t("end"), line=7, hold=fit(t("end") - t("applied") - 0.8, 7, lines))
         if "no-proposal" in names:
