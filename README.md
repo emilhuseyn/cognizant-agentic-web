@@ -4,6 +4,8 @@ Security advisories that answer back. An entry for the Open Agentic Web Challeng
 [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 (MVP Profile 0.2).
 
+Demo video (1:43): https://youtu.be/UD2j8dWU4Go
+
 Every scanner alert ends in the same question: does this vulnerability affect my app? Databases
 such as OSV say which versions are affected. They do not say when the bug can actually be reached,
 which workaround is safe, or whether a backport is coming. That knowledge sits with the
