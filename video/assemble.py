@@ -260,7 +260,7 @@ def write_outputs(tl, lines, voice):
         mix = ";".join(parts) + f";{''.join(delays)}amix=inputs={len(delays)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[aout]"
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", mix,
              "-map", "0:v", "-map", "[aout]", "-vf", vf, "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
-             "-c:a", "aac", "-b:a", "160k", "-shortest", str(final)])
+             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", str(final)])
     else:
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent), "-vf", vf,
              "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", str(final)])
