@@ -6,6 +6,8 @@ Security advisories that answer back. An entry for the Open Agentic Web Challeng
 
 Demo video (1:43): https://youtu.be/UD2j8dWU4Go
 
+Submitted to the Open Agentic Web Challenge on 23 Dec 2026: https://devpost.com/software/maintainer-desk
+
 Every scanner alert ends in the same question: does this vulnerability affect my app? Databases
 such as OSV say which versions are affected. They do not say when the bug can actually be reached,
 which workaround is safe, or whether a backport is coming. That knowledge sits with the
