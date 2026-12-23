@@ -60,9 +60,12 @@ class Timeline:
         """Cut [start, end] from src, optionally speed it up, hold the last frame, and label it."""
         i = len(self.parts)
         dst = WORK / f"seg{i:02d}.mp4"
-        filters = [f"setpts=(PTS-STARTPTS)/{speed}", f"fps={FPS}", f"scale={W}:{H}"]
-        if hold > 0:
-            filters.append(f"tpad=stop_mode=clone:stop_duration={hold:.2f}")
+        length = (end - start) / speed + hold
+        # Playwright's webm has few frames while the page is still, so a cut can come out short.
+        # Clone the last frame generously, then trim to the exact length: the timeline (and the
+        # voice placed on it) then matches the rendered video to the frame.
+        filters = [f"setpts=(PTS-STARTPTS)/{speed}", f"fps={FPS}", f"scale={W}:{H}",
+                   f"tpad=stop_mode=clone:stop_duration={hold + 5:.2f}", f"trim=duration={length:.3f}", "setpts=PTS-STARTPTS"]
         if label:
             filters.append(
                 f"drawtext=fontfile='{FONT}':text='{label}':fontcolor=white:fontsize=26:"
@@ -70,7 +73,6 @@ class Timeline:
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start:.2f}", "-to", f"{end:.2f}",
              "-i", str(src), "-an", "-vf", ",".join(filters), "-c:v", "libx264", "-preset", "medium",
              "-crf", "20", "-pix_fmt", "yuv420p", str(dst)])
-        length = (end - start) / speed + hold
         if line:
             self.cues.append((line, self.t))
         self.parts.append(dst)
@@ -201,7 +203,10 @@ def write_outputs(tl, lines, voice):
     cues = []
     for line, start in tl.cues:
         dur = (lines[line]["end"] - lines[line]["start"]) if line in lines else 6.0
-        chunks = split_cues(SUBTITLES[line])
+        text = SUBTITLES[line]
+        if voice and voice.get("language") == "en" and line in lines and lines[line].get("score", 1) < 0.85:
+            text = lines[line]["text"]  # he said something else: subtitle his own words
+        chunks = split_cues(text)
         total = sum(len(c) for c in chunks)
         t0 = start + 0.15
         for c in chunks:
@@ -223,7 +228,7 @@ def write_outputs(tl, lines, voice):
             ms = int((start + 0.15) * 1000)
             parts.append(f"[{k + 1}:a]adelay={ms}|{ms},aresample=48000[a{k}]")
             delays.append(f"[a{k}]")
-        mix = ";".join(parts) + f";{''.join(delays)}amix=inputs={len(delays)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout]"
+        mix = ";".join(parts) + f";{''.join(delays)}amix=inputs={len(delays)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[aout]"
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", mix,
              "-map", "0:v", "-map", "[aout]", "-vf", vf, "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
              "-c:a", "aac", "-b:a", "160k", "-shortest", str(final)])
