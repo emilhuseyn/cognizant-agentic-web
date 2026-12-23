@@ -159,7 +159,17 @@ def build(voice):
         if "no-proposal" in names:
             raise SystemExit("The assistant run made no proposal: record the assistant scenes again.")
     else:
-        tl.card("Scenes 3 to 7: the assistant demo, recorded with Emil's model key", 40, line=3)
+        seq = [n for n in (3, 4, 5, 6, 7) if n in lines]
+        if seq:
+            start = tl.t
+            offset = 0.0
+            for n in seq:
+                tl.cues.append((n, start + offset))
+                offset += lines[n]["end"] - lines[n]["start"] + 0.6
+            card_len = offset
+        else:
+            card_len = 40
+        tl.card("Scenes 3 to 7: the assistant demo, recorded with Emil's model key", round(card_len, 2), line=None if seq else 3)
 
     m = kf["scene-09"]
     desk_len = mark(m, "desk-done") - mark(m, "start")
@@ -205,10 +215,8 @@ def write_outputs(tl, lines, voice):
     cues = []
     for line, start in tl.cues:
         dur = (lines[line]["end"] - lines[line]["start"]) if line in lines else 6.0
-        text = SUBTITLES[line]
-        if voice and voice.get("language") == "en" and line in lines and lines[line].get("score", 1) < 0.85:
-            text = lines[line]["text"]  # he said something else: subtitle his own words
-        chunks = split_cues(text)
+        # Subtitles are the script lines he read (speech recognition mishears accented English).
+        chunks = split_cues(SUBTITLES[line])
         total = sum(len(c) for c in chunks)
         t0 = start + 0.15
         for c in chunks:
@@ -228,7 +236,7 @@ def write_outputs(tl, lines, voice):
             l = lines[line]
             inputs += ["-ss", f"{l['start']:.2f}", "-to", f"{l['end']:.2f}", "-i", voice["audio"]]
             ms = int((start + 0.15) * 1000)
-            parts.append(f"[{k + 1}:a]adelay={ms}|{ms},aresample=48000[a{k}]")
+            parts.append(f"[{k + 1}:a]highpass=f=80,afftdn=nr=12:nf=-50,adelay={ms}|{ms},aresample=48000[a{k}]")
             delays.append(f"[a{k}]")
         mix = ";".join(parts) + f";{''.join(delays)}amix=inputs={len(delays)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[aout]"
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", mix,
