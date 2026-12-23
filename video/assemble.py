@@ -125,7 +125,23 @@ def build(voice):
     if llm.exists() and json.loads(llm.read_text(encoding="utf-8")).get("ok"):
         m = json.loads(llm.read_text(encoding="utf-8"))["marks"]
         src = OUT / "scene-llm.webm"
-        t = lambda n: mark(m, n)
+        # Playwright's video timestamps drift from the recorder's clock during long waits. When
+        # measured anchors (mark -> video second) exist, map every mark through them.
+        anchors_file = OUT / "scene-llm-anchors.json"
+        anchors = json.loads(anchors_file.read_text(encoding="utf-8"))["anchors"] if anchors_file.exists() else []
+
+        def to_video(x):
+            if not anchors:
+                return x
+            if x <= anchors[0][0]:
+                return x + (anchors[0][1] - anchors[0][0])
+            for (a0, v0), (a1, v1) in zip(anchors, anchors[1:]):
+                if x <= a1:
+                    d0, d1 = v0 - a0, v1 - a1
+                    return x + d0 + (d1 - d0) * (x - a0) / (a1 - a0)
+            return x + (anchors[-1][1] - anchors[-1][0])
+
+        t = lambda n: to_video(mark(m, n))
         names = [x["name"] for x in m]
         # 3: scroll to the chat and type the question.
         tl.segment(src, t("start"), t("q1-asked") + 0.4, line=3, hold=fit(t("q1-asked") + 0.4 - t("start"), 3, lines))
@@ -136,7 +152,7 @@ def build(voice):
             sp = max(4, round(w / 3.0))
             tl.segment(src, t("q1-asked") + 0.4, first_card, speed=sp, label=f"sped up {sp}x")
         # 4: the consent card. Hold on it while the line plays, then the click.
-        decision = next(x for x in m if x["name"].startswith("q1-") and x["name"] not in ("q1-asked", "q1-card"))["t"]
+        decision = to_video(next(x for x in m if x["name"].startswith("q1-") and x["name"] not in ("q1-asked", "q1-card"))["t"])
         tl.segment(src, first_card, decision - 0.9, line=4, hold=fit(decision - 0.9 - first_card + 1.4, 4, lines))
         tl.segment(src, decision - 0.9, decision + 0.5)
         # Wait for the desk's agents and the answer, sped up (any further card is inside, sped up too).
@@ -152,8 +168,11 @@ def build(voice):
         w = last - (t("q2-asked") + 0.4)
         sp = max(6, round(w / 4.0))
         tl.segment(src, t("q2-asked") + 0.4, last, speed=sp, label=f"sped up {sp}x")
-        # 6: the proposal and Apply.
-        tl.segment(src, last, t("applied") + 0.8, line=6, hold=fit(t("applied") + 0.8 - last, 6, lines))
+        # The new answer, briefly, then 6: the scroll to the proposal and Apply.
+        scroll = max(last, t("applied") - 5.6)
+        if scroll - last > 0.3:
+            tl.segment(src, last, scroll)
+        tl.segment(src, scroll, t("applied") + 0.8, line=6, hold=fit(t("applied") + 0.8 - scroll, 6, lines))
         # 7: the decision and the OpenVEX download.
         tl.segment(src, t("applied") + 0.8, t("end"), line=7, hold=fit(t("end") - t("applied") - 0.8, 7, lines))
         if "no-proposal" in names:
